@@ -592,7 +592,7 @@ def create_density_boxplots(results_df, method_name="Analysis"):
     return fig
 
 def create_density_heatmap(results_df, method_name="Analysis"):
-    """Create enhanced density heatmaps"""
+    """Create enhanced density heatmaps with proper axes handling"""
     plt.style.use('default')
 
     image_names = natural_sort(results_df['image_name'].unique())
@@ -608,22 +608,21 @@ def create_density_heatmap(results_df, method_name="Analysis"):
     
     fig, axes = plt.subplots(rows_needed, cols_per_row, figsize=(5*cols_per_row, 5*rows_needed))
     
-    # Handle single subplot case
-    if len(image_names) == 1:
-        axes = [axes] if rows_needed == 1 else [[axes]]
-    elif rows_needed == 1:
-        axes = [axes]
-
-    # Flatten axes for easier indexing
+    # FIXED: Proper axes handling for all cases
     axes_flat = []
-    if rows_needed == 1:
-        axes_flat = axes if isinstance(axes, list) else [axes]
+    
+    if len(image_names) == 1:
+        # Single image case
+        axes_flat = [axes]
+    elif rows_needed == 1:
+        # Single row case
+        if isinstance(axes, np.ndarray):
+            axes_flat = axes.flatten().tolist()
+        else:
+            axes_flat = [axes]
     else:
-        for row in axes:
-            if isinstance(row, list):
-                axes_flat.extend(row)
-            else:
-                axes_flat.append(row)
+        # Multiple rows case
+        axes_flat = axes.flatten().tolist()
 
     for idx, img_name in enumerate(image_names):
         img_data = results_df[results_df['image_name'] == img_name]
